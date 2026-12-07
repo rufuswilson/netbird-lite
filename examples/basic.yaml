@@ -1,0 +1,24 @@
+esphome:
+  name: netbird-demo
+
+esp32:
+  board: esp32-c6-devkitc-1
+  framework:
+    type: esp-idf
+
+external_components:
+  - source:
+      type: git
+      url: https://github.com/rufuswilson/netbird-lite.git
+    components: [netbird_lite]
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+logger:
+api:
+
+netbird_lite:
+  management_url: https://netbird.example.com
+  setup_key: !secret netbird_setup_key
