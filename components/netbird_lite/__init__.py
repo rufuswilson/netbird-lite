@@ -4,7 +4,7 @@ from urllib.parse import urlsplit
 
 import esphome.codegen as cg
 import esphome.config_validation as cv
-from esphome.components.esp32 import add_idf_component, add_idf_sdkconfig_option, request_tls
+from esphome.components.esp32 import add_idf_component, add_idf_sdkconfig_option, add_src_cmake, request_tls
 
 DEPENDENCIES = ["network"]
 CODEOWNERS = []
@@ -59,6 +59,12 @@ CONFIG_SCHEMA = cv.All(
 async def to_code(config):
     request_tls()
     add_idf_component(name="insight-it-gmbh/netbird_lite", ref="0.3.0")
+    # 0.3.0 exports TweetNaCl's randombytes hook, which collides with libsodium.
+    # Rename both its definition and its TweetNaCl reference in this target only.
+    add_src_cmake("""\
+idf_component_get_property(netbird_lite_lib insight-it-gmbh__netbird_lite COMPONENT_LIB)
+target_compile_definitions(${netbird_lite_lib} PRIVATE randombytes=nbl_tweetnacl_randombytes)
+""")
     add_idf_sdkconfig_option("CONFIG_MBEDTLS_CERTIFICATE_BUNDLE", True)
     add_idf_sdkconfig_option("CONFIG_MBEDTLS_SSL_ALPN", True)
     var = cg.new_Pvariable(config["id"])
